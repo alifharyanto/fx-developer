@@ -27,7 +27,6 @@ import {
   getPlatformLabel,
   getStatusSlug,
   type AppReleaseConfig,
-  type AppReleaseHistoryItem,
 } from "@/lib/api";
 
 function PlatformIcon({
@@ -58,7 +57,6 @@ function AppDownloadLandingContent() {
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [app, setApp] = useState<AppReleaseConfig | null>(null);
-  const [history, setHistory] = useState<AppReleaseHistoryItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isStuck, setIsStuck] = useState(false);
   const [expandDesc, setExpandDesc] = useState(false);
@@ -66,7 +64,6 @@ function AppDownloadLandingContent() {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   const previewTrackRef = useRef<HTMLDivElement | null>(null);
-  const historyRef = useRef<HTMLElement | null>(null);
 
   const loadLatest = useCallback(async () => {
     if (!slug) return;
@@ -75,10 +72,8 @@ function AppDownloadLandingContent() {
     try {
       const data = await apiRequest<{
         app: AppReleaseConfig;
-        history: AppReleaseHistoryItem[];
       }>(`/apps/${slug}`);
       setApp(data.app);
-      setHistory(data.history ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Aplikasi tidak ditemukan.");
     } finally {
@@ -436,15 +431,6 @@ function AppDownloadLandingContent() {
                   <h2 className="text-[22px] font-bold tracking-[-0.025em] text-black">
                     Yang Baru
                   </h2>
-                  {history.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => historyRef.current?.scrollIntoView({ behavior: "smooth" })}
-                      className="text-[15px] font-medium text-[#007AFF] hover:underline cursor-pointer ios-focus rounded"
-                    >
-                      Riwayat Versi
-                    </button>
-                  ) : null}
                 </div>
 
                 <div className="flex items-center justify-between text-[13px] text-[#8E8E93]">
@@ -617,50 +603,6 @@ function AppDownloadLandingContent() {
                 ) : null}
               </div>
             </section>
-
-            {/* 7. Version History */}
-            {history.length > 0 ? (
-              <section ref={historyRef} className="space-y-2 pt-2">
-                <h2 className="text-[22px] font-bold tracking-[-0.025em] text-black pb-2">
-                  Riwayat Versi
-                </h2>
-                <div className="divide-y divide-[#E5E5EA] border-t border-b border-[#E5E5EA]">
-                  {history.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-start justify-between gap-4 py-4"
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="font-mono text-[15px] font-semibold text-black">
-                            v{item.version}
-                          </span>
-                          <span className="text-[12px] text-[#8E8E93]">
-                            {formatShortDate(item.createdAt)}
-                          </span>
-                          {item.fileSize ? (
-                            <span className="text-[12px] text-[#8E8E93]">· {item.fileSize}</span>
-                          ) : null}
-                        </div>
-                        <p className="whitespace-pre-line text-[13px] leading-relaxed text-[#6E6E73]">
-                          {item.releaseNotes || "Pembaruan stabilitas dan performa."}
-                        </p>
-                      </div>
-                      {item.downloadUrl && !isComingSoon && !isMaintenance ? (
-                        <a
-                          href={item.downloadUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ios-press ios-focus shrink-0 rounded-full bg-[#F2F2F7] px-4 py-1.5 text-[12px] font-bold text-[#007AFF] hover:bg-[#007AFF] hover:text-white"
-                        >
-                          Unduh
-                        </a>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ) : null}
           </div>
         )}
       </main>
