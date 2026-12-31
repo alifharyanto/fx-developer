@@ -54,5 +54,84 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Modern Web Guidance: State-aware sticky header & native swipeable carousels */
+html {
+  scroll-padding-top: 4.5rem;
+}
+
+.ios-sticky-shell {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  container-type: scroll-state;
+  container-name: store-header;
+  overflow-anchor: none;
+}
+
+.ios-sticky-bar {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid transparent;
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.ios-sticky-bar.is-stuck {
+  background: rgba(255, 255, 255, 0.88);
+  border-bottom-color: rgba(60, 60, 67, 0.14);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+}
+
+@container store-header scroll-state(stuck: top) {
+  .ios-sticky-bar {
+    background: rgba(255, 255, 255, 0.88);
+    border-bottom-color: rgba(60, 60, 67, 0.14);
+  }
+}
+
+.ios-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+
+.ios-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ios-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.ios-press {
+  transition: transform 140ms ease-out, opacity 140ms ease-out, background-color 140ms ease-out;
+}
+
+.ios-press:active {
+  transform: scale(0.97);
+}
+
+.ios-focus:focus-visible {
+  outline: 2px solid #007aff;
+  outline-offset: 2px;
+}
+
+.ios-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
